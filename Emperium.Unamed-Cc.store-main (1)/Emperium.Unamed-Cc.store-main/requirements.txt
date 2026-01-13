@@ -1,0 +1,6 @@
+flask
+gunicorn
+pymongo
+efipay
+qrcode
+Pillow

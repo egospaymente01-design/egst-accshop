@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Pagamento PIX - Emperium</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: "Poppins", Arial, sans-serif;
+    background: linear-gradient(to bottom, #1a5f96, #0b2b45, #051524);
+    color: #fff;
+    overflow: hidden;
+}
+
+/* Fundo */
+.ocean-container, .sand-bottom, .wave {
+    position: fixed;
+    left: 0;
+    width: 100%;
+    z-index: -2;
+}
+.sand-bottom {
+    bottom: 0;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, #d4af37 30%, #8a6f2e);
+    box-shadow: 0 -3px 10px rgba(212,175,55,0.25);
+}
+.wave {
+    bottom: 60px;
+    height: 12px;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%230b2b45" fill-opacity="0.3" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,192C1248,192,1344,128,1392,96L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+    background-size: cover;
+    animation: wave 14s linear infinite;
+}
+.wave:nth-child(2) { bottom: 50px; opacity: 0.4; animation: wave 11s linear infinite reverse; }
+@keyframes wave { 0% {background-position-x: 0;} 100% {background-position-x: 1440px;} }
+
+/* Container */
+body { display: flex; justify-content: center; align-items: center; }
+.container {
+    width: 95%;
+    max-width: 780px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(6px);
+    padding: 25px 22px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(245,214,123,0.15);
+    box-shadow: 0 0 20px rgba(0,0,0,0.35);
+    text-align: center;
+    overflow-y: auto;
+    z-index: 1;
+}
+h2 {
+    font-size: 30px;
+    color: #f5d67b;
+    text-shadow: 0 0 10px rgba(245,214,123,0.4);
+    margin-bottom: 18px;
+}
+
+/* Embeds compactos */
+.embed {
+    background: rgba(25,25,25,0.35);
+    border-left: 4px solid rgba(212,175,55,0.7);
+    border-radius: 12px;
+    padding: 16px 16px;
+    text-align: left;
+    margin: 10px 0;
+    transition: 0.3s;
+}
+.embed:hover { background: rgba(35,35,35,0.45); }
+.embed h3 {
+    color: #f5d67b;
+    font-size: 19px;
+    margin-bottom: 6px;
+}
+.embed p {
+    color: #ddd;
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 6px 0;
+}
+
+/* QR Code reduzido */
+img {
+    margin: 12px auto;
+    display: block;
+    width: 220px;
+    height: 220px;
+    border: 2px solid rgba(245,214,123,0.2);
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(245,214,123,0.1);
+    background: white;
+    padding: 6px;
+}
+img:hover { transform: scale(1.02); }
+
+/* Código PIX */
+.copia-cola {
+    background: rgba(20,20,20,0.55);
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #f8f8f8;
+    border: 1px solid rgba(245,214,123,0.2);
+}
+
+/* Botões compactos */
+button {
+    width: 100%;
+    max-width: 400px;
+    margin: 14px auto;
+    display: block;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #111;
+    background: linear-gradient(135deg, #d4af37, #8a6f2e);
+    box-shadow: 0 0 18px rgba(245,214,123,0.3);
+    transition: 0.25s;
+}
+button:hover {
+    background: linear-gradient(135deg, #f5d67b, #b99232);
+    transform: scale(1.03);
+}
+.confirm-btn {
+    background: linear-gradient(135deg, #a9f58a, #6ccf5a);
+    box-shadow: 0 0 20px rgba(160,255,120,0.25);
+}
+.confirm-btn:hover {
+    background: linear-gradient(135deg, #c7ff9e, #84e870);
+}
+
+/* Bolhas */
+.bubble { position: fixed; border-radius: 50%; animation: float linear infinite; bottom: -100px; z-index: 0; }
+@keyframes float { to { transform: translateY(calc(-100vh - 200px)); } }
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .container { padding: 20px 15px; }
+    h2 { font-size: 26px; }
+    .embed { padding: 14px; }
+    .embed h3 { font-size: 17px; }
+    .embed p, .copia-cola { font-size: 14px; }
+    img { width: 80%; height: auto; }
+    button { font-size: 16px; padding: 13px; }
+}
+</style>
+
+</head>
+<body>
+
+<!-- Efeito de água com bolhas -->
+<div class="ocean-container" id="ocean"></div>
+<div class="sand-bottom"></div>
+<div class="wave"></div>
+<div class="wave"></div>
+
+<div class="container">
+    <h2>💰 Pagamento via PIX</h2>
+
+    <!-- Embed 1: Valores -->
+    <div class="embed">
+        <h3>💵 Detalhes do Pagamento</h3>
+        <p><strong>Valor a ser pago:</strong> R$ {{ "%.2f"|format(dados.valor_total) }} (+10%)</p>
+        <p><strong>Valor que será depositado:</strong> R$ {{ "%.2f"|format(dados.valor_depositado) }}</p>
+        <p style="font-size:15px; color:#aaa;">Pagamento automático com pequena taxa de custo.</p>
+    </div>
+
+    <!-- Embed 2: QR Code e Copiar/Colar -->
+    <div class="embed">
+        <h3>📲 Pagamento</h3>
+        <p><strong>Escaneie o QR Code abaixo:</strong></p>
+        <img src="data:image/png;base64,{{ dados.qrcode_b64 }}" alt="QR Code PIX">
+
+        <p><strong>Ou copie e cole:</strong></p>
+        <div class="copia-cola" id="pixCode">{{ dados.pix_copia_cola }}</div>
+        <button onclick="copiarCodigo()">📋 Copiar código PIX</button>
+    </div>
+
+    <!-- Botão Confirmar -->
+    <form action="{{ url_for('aguardando_pagamento', txid=dados.txid) }}" method="get">
+        <button type="submit" class="confirm-btn">✅ Confirmar Pagamento</button>
+    </form>
+</div>
+
+<script>
+// Sistema de bolhas MAIORES no estilo simplificado
+function createBubbles() {
+    const colors = [
+        'rgba(255,255,255,0.25)', 
+        'rgba(255,255,255,0.20)', 
+        'rgba(255,255,255,0.30)',
+        'rgba(255,255,255,0.18)',
+        'rgba(255,255,255,0.22)'
+    ];
+
+    // Criar bolhas iniciais
+    for(let i = 0; i < 25; i++){
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        bubble.style.left = Math.random() * 100 + 'vw';
+
+        // BOLHAS MAIORES: 15-40px
+        const size = Math.random() * 25 + 15;
+        bubble.style.width = size + 'px';
+        bubble.style.height = size + 'px';
+
+        // Velocidade variada
+        bubble.style.animationDuration = (4 + Math.random() * 6) + 's';
+
+        // Cor aleatória
+        bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        // Atraso inicial para distribuição
+        bubble.style.animationDelay = (Math.random() * 5) + 's';
+
+        document.getElementById('ocean').appendChild(bubble);
+    }
+}
+
+// Função para criar bolhas continuamente
+function startBubbleGenerator() {
+    createBubbles(); // Bolhas iniciais
+
+    // Criar mais bolhas a cada 2 segundos
+    setInterval(() => {
+        const colors = [
+            'rgba(255,255,255,0.25)', 
+            'rgba(255,255,255,0.20)', 
+            'rgba(255,255,255,0.30)'
+        ];
+
+        // Criar 8-15 bolhas por ciclo
+        const bubbleCount = Math.floor(Math.random() * 8) + 8;
+
+        for(let i = 0; i < bubbleCount; i++){
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            bubble.style.left = Math.random() * 100 + 'vw';
+
+            // BOLHAS MAIORES
+            const size = Math.random() * 25 + 15;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+
+            bubble.style.animationDuration = (4 + Math.random() * 6) + 's';
+            bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+            document.getElementById('ocean').appendChild(bubble);
+
+            // Remover após animação
+            setTimeout(() => {
+                if (bubble.parentNode) {
+                    bubble.parentNode.removeChild(bubble);
+                }
+            }, (4 + Math.random() * 6) * 1000);
+        }
+    }, 2000);
+
+    // Rajadas intensas a cada 15 segundos
+    setInterval(() => {
+        if (Math.random() < 0.6) { // 60% de chance
+            const colors = [
+                'rgba(255,255,255,0.30)', 
+                'rgba(255,255,255,0.25)', 
+                'rgba(255,255,255,0.35)'
+            ];
+
+            // Rajada de 40-60 bolhas grandes
+            const burstCount = Math.floor(Math.random() * 21) + 40;
+
+            for(let i = 0; i < burstCount; i++){
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bubble');
+                    bubble.style.left = Math.random() * 100 + 'vw';
+
+                    // Bolhas ainda maiores na rajada
+                    const size = Math.random() * 30 + 20;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+
+                    // Mais rápidas na rajada
+                    bubble.style.animationDuration = (2 + Math.random() * 4) + 's';
+                    bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+                    document.getElementById('ocean').appendChild(bubble);
+
+                    // Remover após animação
+                    setTimeout(() => {
+                        if (bubble.parentNode) {
+                            bubble.parentNode.removeChild(bubble);
+                        }
+                    }, (2 + Math.random() * 4) * 1000);
+
+                }, Math.random() * 800);
+            }
+        }
+    }, 15000);
+}
+
+// Iniciar quando a página carregar
+window.addEventListener('load', startBubbleGenerator);
+
+// Limpeza periódica de bolhas antigas
+setInterval(() => {
+    const bubbles = document.querySelectorAll('.bubble');
+    if (bubbles.length > 150) {
+        for (let i = 0; i < 50; i++) {
+            if (bubbles[i]) {
+                bubbles[i].remove();
+            }
+        }
+    }
+}, 10000);
+
+function copiarCodigo() {
+    const codigo = document.getElementById("pixCode").innerText;
+    navigator.clipboard.writeText(codigo);
+    alert("✅ Código PIX copiado!");
+}
+</script>
+
+</body>
+</html>

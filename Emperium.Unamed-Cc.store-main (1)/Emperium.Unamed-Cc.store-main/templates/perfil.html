@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Perfil</title>
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 0;
+        }
+
+        .container {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 20px;
+            width: 520px;
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.2);
+        }
+
+        .card {
+            background: #222;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(255, 153, 0, 0.2);
+        }
+
+        .card-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ff9900;
+            font-size: 1.3em;
+            text-transform: uppercase;
+        }
+
+        img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: block;
+            margin: 0 auto 20px;
+            border: 3px solid #ff9900;
+            object-fit: cover;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 7px 0;
+            border: none;
+            border-radius: 10px;
+            background: #333;
+            color: #fff;
+            font-size: 1em;
+        }
+
+        button {
+            background: linear-gradient(90deg, #ff9900, #ffaa33);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.05em;
+            margin-top: 8px;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background: linear-gradient(90deg, #ffaa33, #ffbb55);
+            transform: scale(1.03);
+        }
+
+        .msg {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #0f0;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .msg.error {
+            color: #ff4444;
+        }
+
+        .logout {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .logout a {
+            display: inline-block;
+            background: #ff4444;
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .logout a:hover {
+            background: #ff6666;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if mensagem %}
+            <div class="msg {% if "❌" in mensagem %}error{% endif %}">{{ mensagem }}</div>
+        {% endif %}
+
+        <div class="card" style="text-align:center;">
+            <div class="card-title">👤 Usuário</div>
+            <img src="{{ usuario.get('foto','/static/default.png') }}" alt="Foto de Perfil">
+            <p><b>Nome:</b> {{ usuario.get('nome','') }}</p>
+            <p><b>Nível:</b> {{ usuario.get('nivel','-') }}</p>
+            <p><b>Saldo:</b> R$ {{ usuario.get('saldo',0) }}</p>
+            <p><b>Total gasto:</b> R$ {{ usuario.get('gasto',0) }}</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">✏️ Mudar Nome</div>
+            <form method="POST">
+                <input type="hidden" name="acao" value="nome">
+                <input type="text" name="novo_nome" placeholder="Novo nome" required>
+                <button type="submit">Alterar Nome</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🔑 Alterar Senha</div>
+            <form method="POST">
+                <input type="hidden" name="acao" value="senha">
+                <input type="password" name="senha_atual" placeholder="Senha atual" required>
+                <input type="password" name="nova_senha" placeholder="Nova senha" required>
+                <input type="password" name="confirma_senha" placeholder="Confirme a nova senha" required>
+                <button type="submit">Alterar Senha</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🖼️ Mudar Foto de Perfil</div>
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="acao" value="foto">
+                <input type="file" name="foto_perfil" accept="image/*" required>
+                <button type="submit">Alterar Foto</button>
+            </form>
+        </div>
+
+        <div class="logout">
+            <a href="{{ url_for('logout') }}">🚪 Sair da Conta</a>
+        </div>
+    </div>
+</body>
+</html>
